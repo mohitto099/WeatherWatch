@@ -62,6 +62,8 @@ def _execute_pipeline(run_id: str, city: str) -> None:
         with _lock:
             if run_id not in _runs:
                 return
+            city = _runs[run_id].get("city", "unknown")
+            print(f"[PIPELINE FAILURE] run={run_id} city={city} task={failed_task_id} error={error_msg}")
             tasks = _runs[run_id]["tasks"]
             failed_seen = False
             for tid in TASK_IDS:

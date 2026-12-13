@@ -26,8 +26,8 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
 import airflow_client as af  # noqa: E402
 import db  # noqa: E402
-import requests  # noqa: E402
 from geo import canonical_city, reverse_geocode  # noqa: E402
+from pipeline.extract import fetch_current_weather_by_coords, WeatherAPIError  # noqa: E402
 from status import build_status  # noqa: E402
 
 CACHE_MINUTES = int(os.getenv("CACHE_MINUTES", "15"))
@@ -169,51 +169,14 @@ def weather_by_coords(
     city = location["city"]
     country = location.get("country", "")
 
-    # Fetch weather from Open-Meteo
-    FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
-    REQUIRED_CURRENT_FIELDS = [
-        "temperature_2m",
-        "relative_humidity_2m",
-        "surface_pressure",
-        "wind_speed_10m",
-        "weather_code",
-    ]
-    params = {
-        "latitude": lat,
-        "longitude": lon,
-        "current": ",".join(REQUIRED_CURRENT_FIELDS),
-        "timezone": "auto",
-    }
-
+    # Fetch weather using pipeline helper (Open-Meteo with WeatherAPI fallback)
     try:
-        resp = requests.get(FORECAST_URL, params=params, timeout=10)
-        if resp.status_code != 200:
-            raise HTTPException(status_code=502, detail="Weather API returned an error")
-        data = resp.json()
-        current = data.get("current")
-        if not current:
-            raise HTTPException(status_code=502, detail="Weather API response missing 'current' block")
-        missing = [f for f in REQUIRED_CURRENT_FIELDS if f not in current]
-        if missing:
-            raise HTTPException(status_code=502, detail=f"Weather API response missing fields: {missing}")
-    except requests.RequestException as e:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch weather: {e}")
+        current = fetch_current_weather_by_coords(lat, lon)
+    except WeatherAPIError as e:
+        raise HTTPException(status_code=502, detail=str(e))
 
     # Build response in the same format as the stored records
     # Use the WMO mapping from db.py
-    WMO = {
-        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-        45: "Fog", 48: "Freezing fog",
-        51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-        56: "Freezing drizzle", 57: "Heavy freezing drizzle",
-        61: "Light rain", 63: "Rain", 65: "Heavy rain",
-        66: "Freezing rain", 67: "Heavy freezing rain",
-        71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
-        80: "Light rain showers", 81: "Rain showers", 82: "Violent rain showers",
-        85: "Light snow showers", 86: "Heavy snow showers",
-        95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Severe thunderstorm with hail",
-    }
-
     weather_code = current["weather_code"]
     record = {
         "city": city,
@@ -225,7 +188,7 @@ def weather_by_coords(
         "pressure": current["surface_pressure"],
         "wind_speed": current["wind_speed_10m"],
         "weather_code": weather_code,
-        "condition": WMO.get(weather_code, "Unknown"),
+        "condition": db.WMO.get(weather_code, "Unknown"),
         "observation_time": current["time"],
         "fetched_at": datetime.utcnow().isoformat() + "Z",
     }
