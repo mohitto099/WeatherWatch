@@ -135,6 +135,22 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 .chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.3); transform: translateY(-1px); }
 
+/* geolocation row */
+.geo-row {
+  display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap;
+}
+.geo-btn {
+  padding: 10px 20px; font-size: 0.92rem; font-weight: 700; border: 0; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2); color: #fff; cursor: pointer; backdrop-filter: blur(12px);
+  border: 1px solid var(--line); transition: background 0.2s, transform 0.15s, border-color 0.2s;
+}
+.geo-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.35); transform: translateY(-1px); border-color: #fff; }
+.geo-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.geo-error {
+  font-size: 0.8rem; color: #ffcccc; background: rgba(120, 20, 30, 0.35); border: 1px solid rgba(255, 122, 122, 0.5);
+  padding: 6px 12px; border-radius: 999px; flex: 1; min-width: 200px; text-align: center;
+}
+
 /* glass cards */
 .card {
   background: var(--glass); border: 1px solid var(--line); border-radius: 24px; padding: 26px; margin-top: 26px;

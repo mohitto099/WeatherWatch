@@ -28,6 +28,9 @@ const q = encodeURIComponent;
 
 // Cache hit -> {status:"cached", data}. Cache miss -> {status:"triggered", run_id}
 export const getWeather = (city) => request(`/api/weather?city=${q(city)}`);
+// Weather by coordinates -> {data}
+export const getWeatherByCoords = (lat, lon) =>
+  request(`/api/weather/by-coords?lat=${lat}&lon=${lon}`);
 // {status: queued|running|done|failed, message, stages:[{id,label,state}]}
 export const getStatus = (runId) => request(`/api/pipeline/status/${q(runId)}`);
 // Newest stored record -> {data}
