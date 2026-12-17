@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS current_weather (
     wind_speed        DOUBLE PRECISION NOT NULL,   -- km/h
     weather_code      INTEGER,                     -- Open-Meteo WMO weather code
     observation_time  TIMESTAMP NOT NULL,          -- when the reading is FOR
-    fetched_at        TIMESTAMP NOT NULL DEFAULT NOW()  -- when WE last refreshed it (drives the 15-minute cache)
+    fetched_at        TIMESTAMP NOT NULL DEFAULT NOW(),  -- when WE last refreshed it (drives the 15-minute cache)
+    timezone          VARCHAR(64)                  -- IANA timezone from provider
 );
 
 -- Append-only record of every observation. Spark reads from here.

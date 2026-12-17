@@ -38,11 +38,11 @@ HISTORY_INSERT_SQL = """
 CURRENT_UPSERT_SQL = """
     INSERT INTO current_weather
         (city, country, latitude, longitude, temperature, humidity,
-         pressure, wind_speed, weather_code, observation_time, fetched_at)
+         pressure, wind_speed, weather_code, observation_time, fetched_at, timezone)
     VALUES
         (%(city)s, %(country)s, %(latitude)s, %(longitude)s, %(temperature)s,
          %(humidity)s, %(pressure)s, %(wind_speed)s, %(weather_code)s,
-         %(observation_time)s, NOW())
+         %(observation_time)s, NOW(), %(timezone)s)
     ON CONFLICT (city) DO UPDATE SET
         country          = EXCLUDED.country,
         latitude         = EXCLUDED.latitude,
@@ -53,7 +53,8 @@ CURRENT_UPSERT_SQL = """
         wind_speed       = EXCLUDED.wind_speed,
         weather_code     = EXCLUDED.weather_code,
         observation_time = EXCLUDED.observation_time,
-        fetched_at       = NOW()
+        fetched_at       = NOW(),
+        timezone         = EXCLUDED.timezone
     WHERE current_weather.observation_time <= EXCLUDED.observation_time;
 """
 

@@ -13,6 +13,7 @@ import psycopg2
 COLUMNS = [
     "city", "country", "latitude", "longitude", "temperature", "humidity",
     "pressure", "wind_speed", "weather_code", "observation_time", "fetched_at",
+    "timezone",
 ]
 _SELECT = f"SELECT {', '.join(COLUMNS)} FROM current_weather"
 

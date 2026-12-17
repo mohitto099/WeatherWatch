@@ -191,6 +191,7 @@ def weather_by_coords(
         "condition": db.WMO.get(weather_code, "Unknown"),
         "observation_time": current["time"],
         "fetched_at": datetime.utcnow().isoformat() + "Z",
+        "timezone": current.get("timezone"),
     }
 
     return {"data": record}

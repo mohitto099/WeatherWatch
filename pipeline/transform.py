@@ -29,6 +29,7 @@ def transform(extracted: dict, source: str = "live") -> dict:
     """
     location = extracted["location"]
     current = extracted["raw"]["current"]
+    raw = extracted["raw"]
 
     # A one-row DataFrame here is deliberate: it's overkill for a single record,
     # but it's the same transform shape we'll reuse for batch/backfill data,
@@ -45,6 +46,7 @@ def transform(extracted: dict, source: str = "live") -> dict:
         "weather_code": current["weather_code"],
         "observation_time": current["time"],
         "source": source,
+        "timezone": raw.get("timezone"),
     }])
 
     # Type casting / standardization

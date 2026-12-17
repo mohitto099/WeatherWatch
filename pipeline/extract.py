@@ -131,7 +131,8 @@ def fetch_weatherapi(query: str) -> dict:
                 "wind_speed_10m": cur["wind_kph"],
                 "weather_code": weather_code,
                 "time": loc["localtime"].replace(" ", "T"),
-            }
+            },
+            "timezone": loc.get("tz_id"),
         },
     }
 

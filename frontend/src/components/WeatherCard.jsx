@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useCountUp } from "../useCountUp.js";
 import { adviceFor, iconFor, isNightAt, minutesSince } from "../weatherUtils.js";
 
@@ -5,6 +6,16 @@ import { adviceFor, iconFor, isNightAt, minutesSince } from "../weatherUtils.js"
 function formatObserved(iso) {
   const d = new Date(iso);
   return d.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function formatLocalTime(timezone) {
+  if (!timezone) return "—";
+  const now = new Date();
+  return new Intl.DateTimeFormat([], {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
 }
 
 function Metric({ label, value, unit }) {
@@ -26,6 +37,13 @@ export default function WeatherCard({ data, source, elapsedMs }) {
   const tip = adviceFor(data);
   const temp = useCountUp(data.temperature);
 
+  // Live local time for the city
+  const [localTime, setLocalTime] = useState(() => formatLocalTime(data.timezone));
+  useEffect(() => {
+    const id = setInterval(() => setLocalTime(formatLocalTime(data.timezone)), 15000);
+    return () => clearInterval(id);
+  }, [data.timezone]);
+
   return (
     <section className="card weather">
       <div className="weather-head">
@@ -36,9 +54,16 @@ export default function WeatherCard({ data, source, elapsedMs }) {
           </h2>
           <p className="condition">{data.condition}</p>
         </div>
-        <span className={`badge ${fromCache ? "cache" : "fresh"}`}>
-          {fromCache ? "Served from cache" : "Fresh from pipeline"}
-        </span>
+        <div style={{ textAlign: "right" }}>
+          <span className={`badge ${fromCache ? "cache" : "fresh"}`}>
+            {fromCache ? "Served from cache" : "Fresh from pipeline"}
+          </span>
+          {data.timezone && (
+            <div className="local-time" style={{ marginTop: "4px", fontSize: "0.85rem", opacity: 0.8 }}>
+              {localTime} (local)
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="hero-row">
